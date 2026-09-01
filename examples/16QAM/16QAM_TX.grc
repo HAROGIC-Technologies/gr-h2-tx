@@ -1,0 +1,317 @@
+options:
+  parameters:
+    author: ''
+    catch_exceptions: 'True'
+    category: '[HTRA Examples]'
+    cmake_opt: ''
+    comment: ''
+    copyright: ''
+    description: 'HTRA: IQ Sink modulation example'
+    gen_cmake: 'On'
+    gen_linking: dynamic
+    generate_options: qt_gui
+    hier_block_src_path: '.:'
+    id: qam16_tx
+    max_nouts: '0'
+    output_language: python
+    placement: (0,0)
+    qt_qss_theme: ''
+    realtime_scheduling: ''
+    run: 'True'
+    run_command: '{python} -u {filename}'
+    run_options: run
+    sizing_mode: fixed
+    thread_safe_setters: ''
+    title: HTRA 16-QAM TX Example
+    window_size: (1000,1000)
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [32, 68.0]
+    rotation: 0
+    state: enabled
+
+blocks:
+- name: bb_scale
+  id: variable
+  parameters:
+    comment: ''
+    value: '0.7'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [576, 124.0]
+    rotation: 0
+    state: enabled
+- name: excess_bw
+  id: variable
+  parameters:
+    comment: ''
+    value: '0.35'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [464, 124.0]
+    rotation: 0
+    state: enabled
+- name: rf_freq
+  id: variable
+  parameters:
+    comment: ''
+    value: 1e9
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [340, 40.0]
+    rotation: 0
+    state: enabled
+- name: samp_rate
+  id: variable
+  parameters:
+    comment: ''
+    value: 1e6
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [220, 40.0]
+    rotation: 0
+    state: enabled
+- name: sps
+  id: variable
+  parameters:
+    comment: ''
+    value: '8'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [224, 120.0]
+    rotation: 0
+    state: enabled
+- name: symbol_rate
+  id: variable
+  parameters:
+    comment: ''
+    value: samp_rate/sps
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [328, 116.0]
+    rotation: 0
+    state: enabled
+- name: tx_constellation
+  id: variable_constellation
+  parameters:
+    comment: ''
+    const_points: '[-1-1j, -1+1j, 1+1j, 1-1j]'
+    dims: '1'
+    normalization: digital.constellation.POWER_NORMALIZATION
+    precision: '8'
+    rot_sym: '4'
+    soft_dec_lut: None
+    sym_map: '[0, 1, 3, 2]'
+    type: 16qam
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [620, 40.0]
+    rotation: 0
+    state: enabled
+- name: tx_level
+  id: variable
+  parameters:
+    comment: ''
+    value: '-20'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [460, 40.0]
+    rotation: 0
+    state: enabled
+- name: analog_random_source_x_0
+  id: analog_random_source_x
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    max: '256'
+    maxoutbuf: '0'
+    min: '0'
+    minoutbuf: '0'
+    num_samps: '8192'
+    repeat: 'True'
+    type: byte
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [48, 256.0]
+    rotation: 0
+    state: enabled
+- name: blocks_multiply_const_vxx_0
+  id: blocks_multiply_const_vxx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    const: bb_scale
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    type: complex
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [536, 280.0]
+    rotation: 0
+    state: enabled
+- name: blocks_throttle_0
+  id: blocks_throttle
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    ignoretag: 'True'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samples_per_second: samp_rate
+    type: complex
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [728, 276.0]
+    rotation: 0
+    state: enabled
+- name: digital_constellation_modulator_0
+  id: digital_constellation_modulator
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    constellation: tx_constellation
+    differential: 'False'
+    excess_bw: excess_bw
+    log: 'False'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samples_per_symbol: sps
+    truncate: 'False'
+    verbose: 'False'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [272, 256.0]
+    rotation: 0
+    state: enabled
+- name: htra_htra_sink_0
+  id: htra_htra_sink
+  parameters:
+    affinity: ''
+    alias: ''
+    ch0_center_freq: rf_freq
+    ch0_gain_type: power_dbm
+    ch0_gain_value: tx_level
+    ch0_port: tx
+    ch1_center_freq: 1e9
+    ch1_gain_type: power_dbm
+    ch1_gain_value: '-20'
+    ch1_port: tx
+    ch2_center_freq: 1e9
+    ch2_gain_type: power_dbm
+    ch2_gain_value: '-20'
+    ch2_port: tx
+    ch3_center_freq: 1e9
+    ch3_gain_type: power_dbm
+    ch3_gain_value: '-20'
+    ch3_port: tx
+    ch4_center_freq: 1e9
+    ch4_gain_type: power_dbm
+    ch4_gain_value: '-20'
+    ch4_port: tx
+    ch5_center_freq: 1e9
+    ch5_gain_type: power_dbm
+    ch5_gain_value: '-20'
+    ch5_port: tx
+    ch6_center_freq: 1e9
+    ch6_gain_type: power_dbm
+    ch6_gain_value: '-20'
+    ch6_port: tx
+    ch7_center_freq: 1e9
+    ch7_gain_type: power_dbm
+    ch7_gain_value: '-20'
+    ch7_port: tx
+    clock_frequency: 100e6
+    clock_source: internal
+    comment: ''
+    device_number: '0'
+    gnss_antenna: internal
+    input_type: fc32
+    ip_address: 192.168.1.100
+    lo_mode: auto
+    num_channels: '1'
+    physical_interface: USB
+    sample_rate: samp_rate
+    trigger_action: sweep
+    trigger_edge: rising
+    trigger_out_action: sweep
+    trigger_out_edge: rising
+    trigger_out_enable: 'False'
+    trigger_source: bus
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [928, 148.0]
+    rotation: 0
+    state: enabled
+- name: qtgui_sink_x_0
+  id: qtgui_sink_x
+  parameters:
+    affinity: ''
+    alias: ''
+    bw: samp_rate
+    comment: ''
+    fc: '0'
+    fftsize: '1024'
+    gui_hint: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    name: '""'
+    plotconst: 'True'
+    plotfreq: 'True'
+    plottime: 'True'
+    plotwaterfall: 'False'
+    rate: '10'
+    showports: 'False'
+    showrf: 'False'
+    type: complex
+    wintype: window.WIN_BLACKMAN_hARRIS
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [928, 332.0]
+    rotation: 0
+    state: true
+
+connections:
+- [analog_random_source_x_0, '0', digital_constellation_modulator_0, '0']
+- [blocks_multiply_const_vxx_0, '0', blocks_throttle_0, '0']
+- [blocks_throttle_0, '0', htra_htra_sink_0, '0']
+- [blocks_throttle_0, '0', qtgui_sink_x_0, '0']
+- [digital_constellation_modulator_0, '0', blocks_multiply_const_vxx_0, '0']
+
+metadata:
+  file_format: 1

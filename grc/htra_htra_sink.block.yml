@@ -1,0 +1,513 @@
+id: htra_htra_sink
+label: 'HTRA: IQ Sink'
+category: '[HTRA]'
+
+flags: [python, throttle]
+
+templates:
+  imports: from gnuradio import htra
+  make: |-
+    htra.htra_sink(
+        "${physical_interface}",
+        ${device_number},
+        ${ip_address},
+        "${input_type}",
+        "${gnss_antenna}",
+        "${clock_source}",
+        ${clock_frequency},
+        "${trigger_source}",
+        "${trigger_action}",
+        "${trigger_edge}",
+        ${trigger_out_enable},
+        "${trigger_out_action}",
+        "${trigger_out_edge}",
+        ${num_channels},
+        ${sample_rate},
+        "${lo_mode}",
+        [${ch0_center_freq}, ${ch1_center_freq}, ${ch2_center_freq}, ${ch3_center_freq}, ${ch4_center_freq}, ${ch5_center_freq}, ${ch6_center_freq}, ${ch7_center_freq}],
+        [${ch0_gain_value}, ${ch1_gain_value}, ${ch2_gain_value}, ${ch3_gain_value}, ${ch4_gain_value}, ${ch5_gain_value}, ${ch6_gain_value}, ${ch7_gain_value}],
+        ["${ch0_gain_type}", "${ch1_gain_type}", "${ch2_gain_type}", "${ch3_gain_type}", "${ch4_gain_type}", "${ch5_gain_type}", "${ch6_gain_type}", "${ch7_gain_type}"],
+        ["${ch0_port}", "${ch1_port}", "${ch2_port}", "${ch3_port}", "${ch4_port}", "${ch5_port}", "${ch6_port}", "${ch7_port}"]
+    )
+  # Runtime callbacks: QT GUI Range / variable changes must reach the already
+  # running C++ block instead of only changing the Python flowgraph variable.
+  callbacks:
+  - set_sample_rate(${sample_rate})
+  - set_center_freq(0, ${ch0_center_freq})
+  - set_gain_value(0, ${ch0_gain_value})
+
+parameters:
+- id: physical_interface
+  label: Physical Interface
+  category: General
+  dtype: enum
+  default: USB
+  options: [USB, ETH]
+  option_labels: [USB, ETH]
+
+- id: device_number
+  label: Device Number
+  category: General
+  dtype: int
+  default: '0'
+  hide: ${'part' if physical_interface == 'USB' else 'all'}
+
+- id: ip_address
+  label: IP Address
+  category: General
+  dtype: string
+  default: 192.168.1.100
+  hide: ${'part' if physical_interface == 'ETH' else 'all'}
+
+- id: input_type
+  label: Input Type
+  category: General
+  dtype: enum
+  default: fc32
+  options: [fc32, sc16]
+  option_labels: ['Complex float32', 'Complex int16']
+  option_attributes:
+    dtype: [complex, short]
+    vlen: [1, 2]
+  hide: part
+
+- id: gnss_antenna
+  label: GNSS Antenna
+  category: General
+  dtype: enum
+  default: internal
+  options: [internal, external]
+  option_labels: [Internal, External]
+  hide: part
+
+- id: clock_source
+  label: Clock Source
+  category: General
+  dtype: enum
+  default: internal
+  options: [internal, external]
+  option_labels: [Internal, External]
+  hide: part
+
+- id: clock_frequency
+  label: Clock Frequency (Hz)
+  category: General
+  dtype: real
+  default: '100e6'
+  hide: part
+
+- id: trigger_source
+  label: Trigger In Source
+  category: General
+  dtype: enum
+  default: bus
+  options: [bus, external, xpps]
+  option_labels: [Bus, External, XPPS]
+  hide: part
+
+- id: trigger_action
+  label: Trigger In Action
+  category: General
+  dtype: enum
+  default: sweep
+  options: [sweep, hop]
+  option_labels: [Sweep, Hop]
+  hide: ${'all' if trigger_source == 'bus' else 'part'}
+
+- id: trigger_edge
+  label: Trigger In Edge
+  category: General
+  dtype: enum
+  default: rising
+  options: [rising, falling]
+  option_labels: ['Rising Edge', 'Falling Edge']
+  hide: ${'all' if trigger_source == 'bus' else 'part'}
+
+- id: trigger_out_enable
+  label: Trigger Out
+  category: General
+  dtype: bool
+  default: 'False'
+  options: ['False', 'True']
+  option_labels: [Off, On]
+  hide: part
+
+- id: trigger_out_action
+  label: Trigger Out Action
+  category: General
+  dtype: enum
+  default: sweep
+  options: [sweep, hop]
+  option_labels: [Sweep, Hop]
+  hide: ${'part' if trigger_out_enable else 'all'}
+
+- id: trigger_out_edge
+  label: Trigger Out Edge
+  category: General
+  dtype: enum
+  default: rising
+  options: [rising, falling]
+  option_labels: ['Rising Edge', 'Falling Edge']
+  hide: ${'part' if trigger_out_enable else 'all'}
+
+- id: num_channels
+  label: Num Channels
+  category: General
+  dtype: int
+  default: '1'
+  options: [1]
+  hide: all
+
+- id: sample_rate
+  label: Samp rate (Sps)
+  category: General
+  dtype: real
+  default: '1e6'
+
+- id: lo_mode
+  label: LO Mode
+  category: General
+  dtype: enum
+  default: auto
+  options: [auto, low_phase_noise, low_spur]
+  option_labels: [Auto, 'Low Phase Noise', 'Low Spur']
+  hide: part
+  
+- id: ch0_center_freq
+  label: 'Ch0: Center Freq (Hz)'
+  category: RF Options
+  dtype: real
+  default: '1e9'
+  hide: ${'none' if num_channels > 0 else 'all'}
+
+- id: ch0_gain_value
+  label: 'Ch0: Gain Value'
+  category: RF Options
+  dtype: real
+  default: '-20'
+  hide: ${'none' if num_channels > 0 else 'all'}
+
+- id: ch0_gain_type
+  label: 'Ch0: Gain Type'
+  category: RF Options
+  dtype: enum
+  default: power_dbm
+  options: [power_dbm, normalized]
+  option_labels: ['Absolute Power (dBm)', Normalized]
+  hide: ${'part' if num_channels > 0 else 'all'}
+
+- id: ch0_port
+  label: 'Ch0: Port'
+  category: RF Options
+  dtype: enum
+  default: tx
+  options: [tx]
+  option_labels: [TX]
+  hide: ${'none' if num_channels > 0 else 'all'}
+
+- id: ch1_center_freq
+  label: 'Ch1: Center Freq (Hz)'
+  category: RF Options
+  dtype: real
+  default: '1e9'
+  hide: ${'none' if num_channels > 1 else 'all'}
+
+- id: ch1_gain_value
+  label: 'Ch1: Gain Value'
+  category: RF Options
+  dtype: real
+  default: '-20'
+  hide: ${'none' if num_channels > 1 else 'all'}
+
+- id: ch1_gain_type
+  label: 'Ch1: Gain Type'
+  category: RF Options
+  dtype: enum
+  default: power_dbm
+  options: [power_dbm, normalized]
+  option_labels: ['Absolute Power (dBm)', Normalized]
+  hide: ${'part' if num_channels > 1 else 'all'}
+
+- id: ch1_port
+  label: 'Ch1: Port'
+  category: RF Options
+  dtype: enum
+  default: tx
+  options: [tx]
+  option_labels: [TX]
+  hide: ${'none' if num_channels > 1 else 'all'}
+
+- id: ch2_center_freq
+  label: 'Ch2: Center Freq (Hz)'
+  category: RF Options
+  dtype: real
+  default: '1e9'
+  hide: ${'none' if num_channels > 2 else 'all'}
+
+- id: ch2_gain_value
+  label: 'Ch2: Gain Value'
+  category: RF Options
+  dtype: real
+  default: '-20'
+  hide: ${'none' if num_channels > 2 else 'all'}
+
+- id: ch2_gain_type
+  label: 'Ch2: Gain Type'
+  category: RF Options
+  dtype: enum
+  default: power_dbm
+  options: [power_dbm, normalized]
+  option_labels: ['Absolute Power (dBm)', Normalized]
+  hide: ${'part' if num_channels > 2 else 'all'}
+
+- id: ch2_port
+  label: 'Ch2: Port'
+  category: RF Options
+  dtype: enum
+  default: tx
+  options: [tx]
+  option_labels: [TX]
+  hide: ${'none' if num_channels > 2 else 'all'}
+
+- id: ch3_center_freq
+  label: 'Ch3: Center Freq (Hz)'
+  category: RF Options
+  dtype: real
+  default: '1e9'
+  hide: ${'none' if num_channels > 3 else 'all'}
+
+- id: ch3_gain_value
+  label: 'Ch3: Gain Value'
+  category: RF Options
+  dtype: real
+  default: '-20'
+  hide: ${'none' if num_channels > 3 else 'all'}
+
+- id: ch3_gain_type
+  label: 'Ch3: Gain Type'
+  category: RF Options
+  dtype: enum
+  default: power_dbm
+  options: [power_dbm, normalized]
+  option_labels: ['Absolute Power (dBm)', Normalized]
+  hide: ${'part' if num_channels > 3 else 'all'}
+
+- id: ch3_port
+  label: 'Ch3: Port'
+  category: RF Options
+  dtype: enum
+  default: tx
+  options: [tx]
+  option_labels: [TX]
+  hide: ${'none' if num_channels > 3 else 'all'}
+
+- id: ch4_center_freq
+  label: 'Ch4: Center Freq (Hz)'
+  category: RF Options
+  dtype: real
+  default: '1e9'
+  hide: ${'none' if num_channels > 4 else 'all'}
+
+- id: ch4_gain_value
+  label: 'Ch4: Gain Value'
+  category: RF Options
+  dtype: real
+  default: '-20'
+  hide: ${'none' if num_channels > 4 else 'all'}
+
+- id: ch4_gain_type
+  label: 'Ch4: Gain Type'
+  category: RF Options
+  dtype: enum
+  default: power_dbm
+  options: [power_dbm, normalized]
+  option_labels: ['Absolute Power (dBm)', Normalized]
+  hide: ${'part' if num_channels > 4 else 'all'}
+
+- id: ch4_port
+  label: 'Ch4: Port'
+  category: RF Options
+  dtype: enum
+  default: tx
+  options: [tx]
+  option_labels: [TX]
+  hide: ${'none' if num_channels > 4 else 'all'}
+
+- id: ch5_center_freq
+  label: 'Ch5: Center Freq (Hz)'
+  category: RF Options
+  dtype: real
+  default: '1e9'
+  hide: ${'none' if num_channels > 5 else 'all'}
+
+- id: ch5_gain_value
+  label: 'Ch5: Gain Value'
+  category: RF Options
+  dtype: real
+  default: '-20'
+  hide: ${'none' if num_channels > 5 else 'all'}
+
+- id: ch5_gain_type
+  label: 'Ch5: Gain Type'
+  category: RF Options
+  dtype: enum
+  default: power_dbm
+  options: [power_dbm, normalized]
+  option_labels: ['Absolute Power (dBm)', Normalized]
+  hide: ${'part' if num_channels > 5 else 'all'}
+
+- id: ch5_port
+  label: 'Ch5: Port'
+  category: RF Options
+  dtype: enum
+  default: tx
+  options: [tx]
+  option_labels: [TX]
+  hide: ${'none' if num_channels > 5 else 'all'}
+
+- id: ch6_center_freq
+  label: 'Ch6: Center Freq (Hz)'
+  category: RF Options
+  dtype: real
+  default: '1e9'
+  hide: ${'none' if num_channels > 6 else 'all'}
+
+- id: ch6_gain_value
+  label: 'Ch6: Gain Value'
+  category: RF Options
+  dtype: real
+  default: '-20'
+  hide: ${'none' if num_channels > 6 else 'all'}
+
+- id: ch6_gain_type
+  label: 'Ch6: Gain Type'
+  category: RF Options
+  dtype: enum
+  default: power_dbm
+  options: [power_dbm, normalized]
+  option_labels: ['Absolute Power (dBm)', Normalized]
+  hide: ${'part' if num_channels > 6 else 'all'}
+
+- id: ch6_port
+  label: 'Ch6: Port'
+  category: RF Options
+  dtype: enum
+  default: tx
+  options: [tx]
+  option_labels: [TX]
+  hide: ${'none' if num_channels > 6 else 'all'}
+
+- id: ch7_center_freq
+  label: 'Ch7: Center Freq (Hz)'
+  category: RF Options
+  dtype: real
+  default: '1e9'
+  hide: ${'none' if num_channels > 7 else 'all'}
+
+- id: ch7_gain_value
+  label: 'Ch7: Gain Value'
+  category: RF Options
+  dtype: real
+  default: '-20'
+  hide: ${'none' if num_channels > 7 else 'all'}
+
+- id: ch7_gain_type
+  label: 'Ch7: Gain Type'
+  category: RF Options
+  dtype: enum
+  default: power_dbm
+  options: [power_dbm, normalized]
+  option_labels: ['Absolute Power (dBm)', Normalized]
+  hide: ${'part' if num_channels > 7 else 'all'}
+
+- id: ch7_port
+  label: 'Ch7: Port'
+  category: RF Options
+  dtype: enum
+  default: tx
+  options: [tx]
+  option_labels: [TX]
+  hide: ${'none' if num_channels > 7 else 'all'}
+
+inputs:
+- label: in
+  domain: stream
+  dtype: ${input_type.dtype}
+  vlen: ${input_type.vlen}
+  multiplicity: ${num_channels}
+
+asserts:
+- ${num_channels >= 1 and num_channels <= 8}
+- ${sample_rate > 0 and sample_rate <= 62.5e6}
+- ${clock_frequency > 0}
+- ${num_channels <= 0 or ch0_center_freq > 0}
+- ${num_channels <= 0 or ch0_gain_type != 'normalized' or (ch0_gain_value >= 0 and ch0_gain_value <= 1)}
+- ${num_channels <= 1 or ch1_center_freq > 0}
+- ${num_channels <= 1 or ch1_gain_type != 'normalized' or (ch1_gain_value >= 0 and ch1_gain_value <= 1)}
+- ${num_channels <= 2 or ch2_center_freq > 0}
+- ${num_channels <= 2 or ch2_gain_type != 'normalized' or (ch2_gain_value >= 0 and ch2_gain_value <= 1)}
+- ${num_channels <= 3 or ch3_center_freq > 0}
+- ${num_channels <= 3 or ch3_gain_type != 'normalized' or (ch3_gain_value >= 0 and ch3_gain_value <= 1)}
+- ${num_channels <= 4 or ch4_center_freq > 0}
+- ${num_channels <= 4 or ch4_gain_type != 'normalized' or (ch4_gain_value >= 0 and ch4_gain_value <= 1)}
+- ${num_channels <= 5 or ch5_center_freq > 0}
+- ${num_channels <= 5 or ch5_gain_type != 'normalized' or (ch5_gain_value >= 0 and ch5_gain_value <= 1)}
+- ${num_channels <= 6 or ch6_center_freq > 0}
+- ${num_channels <= 6 or ch6_gain_type != 'normalized' or (ch6_gain_value >= 0 and ch6_gain_value <= 1)}
+- ${num_channels <= 7 or ch7_center_freq > 0}
+- ${num_channels <= 7 or ch7_gain_type != 'normalized' or (ch7_gain_value >= 0 and ch7_gain_value <= 1)}
+
+documentation: |-
+  HAROGIC H2 multi-channel IQ transmitter sink for GNU Radio 3.10.
+
+  Physical Interface:
+      USB uses Device Number. ETH uses an IPv4 address; the helper uses
+      ETH_STANDARD, remote port 5000 and a 5000 ms read timeout.
+
+  Input Type:
+      Complex float32 uses normal GNU Radio complex streams and is converted
+      to interleaved int16 IQ. Complex int16 uses GNU Radio short vectors of
+      length 2: [I, Q].
+
+  Clock:
+      The internal clock is fixed to 100 MHz by the H2 API. A different value
+      entered with Internal selected is logged and ignored. External uses the
+      entered frequency.
+
+  Triggers:
+      Trigger Source labels are Bus, External and XPPS. When Bus is selected,
+      Trigger In Action and Trigger In Edge are hidden because they do not take
+      effect in Bus-trigger mode. External and XPPS expose those two controls.
+      Trigger action/edge are passed to the vendor API for non-Bus sources,
+      although the vendor example notes that some fields do not affect FFM
+      stream mode.
+
+  Channels:
+      Num Channels creates the same number of GNU Radio input ports and RF
+      option groups. The helper uses the first N channels returned by the H2
+      API. TX frame size follows Sample Rate using a 250 ms target window,
+      clamped to 250,000..2,000,000 IQ points per channel.
+
+  Runtime updates:
+      Samp rate, Center Freq and Gain Value have GRC callbacks. If those
+      parameters reference QT GUI Range variables, changing the range while
+      the flowgraph is running sends a new runtime configuration to the worker.
+      The Sink and worker discard queued IQ from older generations before the
+      new generation is sent. The public refresh_stream() method can be called
+      after other upstream waveform parameters change when stale queued IQ
+      should be discarded immediately.
+
+  Gain Type:
+      Absolute Power (dBm) is passed directly to tx_config_ffm(). Normalized
+      maps 0..1 to the model's TX_LEVEL_FIXED range read from CalFile/<model>.ini.
+      Absolute gain in dB is not exposed because the H2 API has no independent
+      TX gain function; it only accepts calibrated output level in dBm.
+
+  Port:
+      The current interface exposes the standard TX port only (port index 0).
+
+  Device time-counter synchronization is not exposed because H2 API 2.0.24
+  provides GNSS timestamp query/XPPS trigger support but no API for setting or
+  synchronizing the device time counter.
+
+file_format: 1

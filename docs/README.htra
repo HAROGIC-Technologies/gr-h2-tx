@@ -1,0 +1,9 @@
+gr-htra TX 2.1
+===============
+
+GNU Radio 3.10 transmitter sink for HAROGIC H2/VSG hardware.
+
+The GNU Radio block does not load the proprietary H2 SDK directly. IQ data is
+converted and buffered in-process, then transferred to an isolated
+htra_tx_worker process that owns libh2api and the USB device. See README.md and
+VENDOR_SDK_FINDINGS.md for installation, architecture, and integration notes.
